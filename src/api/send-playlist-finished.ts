@@ -6,7 +6,7 @@ const ENDPOINT = 'playlistFinished.php';
 
 const sendPlaylistFinished = (playlist: string): Promise<unknown> =>
     axios
-        .get(SCRIPTS_URL + ENDPOINT + '?playlist=' + playlist)
+        .get(SCRIPTS_URL + ENDPOINT, { params: { playlist } })
         .then(res => res.data)
         .catch(err => Promise.reject(err.response.data));
 
