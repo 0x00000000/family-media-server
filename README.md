@@ -1,46 +1,83 @@
-# Getting Started with Create React App
+# Family media server
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A simple web app for sharing your videos and photos with your family.
 
-## Available Scripts
+- **Video player** that remembers which videos have been watched, so each time you open a playlist it continues from the next unwatched video.
+- **Photo gallery** with a slideshow and thumbnails.
+- **Albums**: videos and photos are organized into albums, and each album is simply a folder on the server.
 
-In the project directory, you can run:
+| Video player | Photo gallery |
+| --- | --- |
+| ![Video player](docs/screenshots/video.png) | ![Photo gallery](docs/screenshots/photo.png) |
 
-### `npm start`
+## Features
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+### Videos
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+- Each folder inside `video/` is a playlist. Supported format: `.mp4`.
+- The app remembers the last watched video in every playlist and starts from the next one. The title shows your position, for example `2025-04-01.mp4 (2 of 3)`.
+- **Next** skips to the next video. **I didn't watch it** marks the current video as not watched, so it is offered again next time.
+- When the last video of a playlist is reached, a notification email is sent (see `public/scripts/playlistFinished.php`), so you know it's time to upload new episodes.
+- **Random playlists**: put an empty file named `options-random` into a playlist folder, and its videos are played in random order. Random playlists never send the "finished" email.
 
-### `npm test`
+The watch history is stored in a browser cookie, so it is kept separately for every device and browser.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### Photos
 
-### `npm run build`
+- Each folder inside `photo/` is an album. Supported formats: `.jpg`, `.jpeg`, `.png`.
+- Photos are shown in a slideshow with arrows, dots and a strip of thumbnails.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Installation
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+You need a web server with PHP (for example Apache or Nginx with PHP-FPM). The PHP scripts in `scripts/` list the albums and send the notification email.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+1. Build the app:
 
-### `npm run eject`
+   ```bash
+   npm install
+   npm run build
+   ```
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+2. Copy the contents of the `build/` folder to any folder on your web server. It doesn't have to be the site root: all paths are relative, so `https://your-domain.com/media/` works as well as `https://your-domain.com/`.
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+3. Next to `index.html`, create the `video/` and `photo/` folders and put your albums into them:
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+   ```text
+   media/
+   ├── index.html
+   ├── static/
+   ├── scripts/
+   │   ├── photoalbumData.php
+   │   ├── playlistData.php
+   │   └── playlistFinished.php
+   ├── video/
+   │   ├── Cartoons/
+   │   │   ├── 2025-03-15.mp4
+   │   │   └── 2025-04-01.mp4
+   │   └── Music/
+   │       ├── options-random
+   │       └── song1.mp4
+   │       └── song2.mp4
+   │       └── song3.mp4
+   └── photo/
+       ├── Summer-2025/
+       │   ├── IMG_0001.jpg
+       │   └── IMG_0002.jpg
+       └── Birthday/
+           ├── pie.jpg
+           └── cake.jpg
+   ```
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+4. To receive "playlist finished" emails, set your address in `scripts/playlistFinished.php` (`$email = ...`). The server must be able to send mail with PHP's `mail()` function.
 
-## Learn More
+To add new videos or photos later, just copy them into the right folder on the server. No rebuild is needed.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## Development
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+| Command | Description |
+| --- | --- |
+| `npm start` | Runs the app in development mode at [http://localhost:3000](http://localhost:3000). |
+| `npm test` | Runs the Jest tests. |
+| `npm run build` | Builds the app for production into the `build/` folder. |
+
+The app is written in TypeScript with React, and uses [Video.js](https://videojs.com/) for playback and [react-responsive-carousel](https://github.com/leandrowd/react-responsive-carousel) for the photo gallery. It was created with [Create React App](https://create-react-app.dev/); see `install-from-scratch.txt` for the exact setup steps.
